@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'tr.gokkubbe.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'tr.gokkubbe.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 3
+        versionName '1.2'
+    }
+    // İmza anahtarı depoda yok. Kendi anahtarın varsa android/imza.p12 olarak koy ve IMZA_PAROLA ortam değişkenini ayarla.
+    def anahtar = rootProject.file('imza.p12')
+    if (anahtar.exists()) {
+        signingConfigs { ana { storeFile anahtar; storePassword System.getenv('IMZA_PAROLA'); keyAlias 'gokkubbe'; keyPassword System.getenv('IMZA_PAROLA') } }
+        buildTypes { release { signingConfig signingConfigs.ana } }
+    }
+    sourceSets { main { assets.srcDir layout.buildDirectory.dir('arayuz') } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+// Arayüz tek yerde durur: depo kökündeki web/ klasörü derlemede assets içine kopyalanır.
+def arayuz = tasks.register('arayuz', Copy) {
+    from rootProject.file('../web')
+    into layout.buildDirectory.dir('arayuz/web')
+}
+preBuild.dependsOn arayuz

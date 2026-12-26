@@ -1,0 +1,8 @@
+*.p12
+*.jks
+*.keystore
+local.properties
+.gradle/
+build/
+site/
+__pycache__/

@@ -1,0 +1,35 @@
+# Siteyi ve güncel verileri gh-pages dalına koyar; GitHub Pages oradan yayımlar.
+name: Yayınla
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verileri topla
+        run: |
+          cp -r web site
+          cp indir/Gokkubbe.apk site/
+          touch site/.nojekyll
+          SAHIP=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          python3 betik/veri.py site/data "https://$SAHIP.github.io/${GITHUB_REPOSITORY#*/}"
+      - name: gh-pages dalına gönder
+        run: |
+          cd site
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Yayın $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
