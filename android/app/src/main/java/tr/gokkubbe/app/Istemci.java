@@ -23,7 +23,7 @@ class Istemci extends WebViewClient {
             + " gibs.earthdata.nasa.gov tr.wikipedia.org www.youtube.com"
             + " vizier.idia.ac.za vizier.cfa.harvard.edu vizier.cds.unistra.fr"
             + " simbad.idia.ac.za simbad.cfa.harvard.edu simbad.cds.unistra.fr alasky.cds.unistra.fr"
-            + " raw.githubusercontent.com exoplanetarchive.ipac.caltech.edu ";
+            + " raw.githubusercontent.com exoplanetarchive.ipac.caltech.edu ned.ipac.caltech.edu ";
     final MainActivity ana;
 
     Istemci(MainActivity a) {

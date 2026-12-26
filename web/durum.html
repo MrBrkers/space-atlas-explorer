@@ -30,9 +30,10 @@ const D = [
   ['Gökyüzü fotoğrafları (hips2fits)', () => res('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=200&height=200&projection=TAN&coordsys=icrs&fov=1&ra=83.82&dec=-5.39&format=jpg', true)],
   S('simbad.idia.ac.za'), S('simbad.cfa.harvard.edu'), S('simbad.cds.unistra.fr'),
   Z('vizier.cfa.harvard.edu'), Z('vizier.cds.unistra.fr'), Z('vizier.idia.ac.za'),
+  ['NASA/IPAC NED', () => yaz('https://ned.ipac.caltech.edu/srs/ObjectLookup?name=m101').then(t => JSON.parse(t).Preferred.Name)],
   ['NASA görüntü kütüphanesi', () => yaz('https://images-api.nasa.gov/search?media_type=image&page_size=3&q=saturn').then(t => JSON.parse(t).collection.items.length + ' fotoğraf')],
   ['Vikipedi', () => yaz('https://tr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=info&titles=Sat%C3%BCrn&origin=*').then(t => JSON.parse(t).query.pages[0].title)],
-  ['NASA GIBS (Dünya haritası)', () => fetch('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=256&HEIGHT=128&FORMAT=image/jpeg&TIME=' + gun(2)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => Math.round(b.size / 1024) + ' KB')],
+  ['NASA GIBS (Dünya haritası)', () => fetch('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=256&HEIGHT=128&FORMAT=image/jpeg&TIME=' + gun(2)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => Math.round(b.size / 1024) + ' KB')],
   ['NASA EPIC', () => yaz('https://epic.gsfc.nasa.gov/api/natural').then(t => JSON.parse(t).length + ' kare')],
   ['Meteosat-12', () => cekim('meteosat')], ['GOES-19', () => cekim('goes19')], ['GOES-18', () => cekim('goes18')], ['Himawari-9', () => cekim('himawari')],
   ...['iss-hd', 'sen', 'iss'].map(k => ['YouTube · ' + CANLI[k].ad, async () => { const j = await (await fetch('data/liste.json')).json(); return res('https://i.ytimg.com/vi/' + ((j.yayin || {})[k] || CANLI[k].yt) + '/hqdefault.jpg'); }])

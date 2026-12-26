@@ -29,6 +29,6 @@ GitHub, 60 gün hareketsiz kalan depolarda zamanlanmış görevleri durdurabilir
 
 ## Kaynaklar
 
-CelesTrak · NASA JPL Horizons, Görüntü Kütüphanesi, GIBS, EPIC, Exoplanet Archive · NOAA · EUMETSAT · NICT/JMA · ESA Hipparcos ve Gaia DR3 (ESA/Gaia/DPAC) · SIMBAD, VizieR ve hips2fits (CDS, Strasbourg) · OpenNGC (CC BY-SA 4.0) · 2MASS Redshift Survey · d3-celestial (BSD) · Vikipedi (CC BY-SA 4.0). Gökyüzü fotoğrafları: DSS2 (STScI/AURA), Pan-STARRS1, 2MASS, WISE, GALEX, Finkbeiner H-alfa, Fermi. Gezegen dokuları: Solar System Scope (CC BY 4.0).
+CelesTrak · NASA JPL Horizons, Görüntü Kütüphanesi, GIBS, EPIC, Exoplanet Archive · NOAA · EUMETSAT · NICT/JMA · ESA Hipparcos ve Gaia DR3 (ESA/Gaia/DPAC) · SIMBAD, VizieR ve hips2fits (CDS, Strasbourg) · NASA/IPAC NED · OpenNGC (CC BY-SA 4.0) · 2MASS Redshift Survey · d3-celestial (BSD) · Vikipedi (CC BY-SA 4.0). Gökyüzü fotoğrafları: DSS2 (STScI/AURA), Pan-STARRS1, 2MASS, WISE, GALEX, Finkbeiner H-alfa, Fermi. Gezegen dokuları: Solar System Scope (CC BY 4.0).
 
 Samanyolu diskinin 3D çizimi temsilîdir. Uzak gökadaların uzaklığı kırmızıya kaymadan hesaplanan yaklaşık değerdir.

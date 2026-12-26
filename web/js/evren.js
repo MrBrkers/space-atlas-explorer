@@ -175,15 +175,26 @@ const Evren = (() => {
   { const d = new Float32Array(STARS.length * 8); STARS.forEach((s, i) => { const v = yon3(s[1] * 15, s[2]); d.set([...v, .92, .95, 1, s[3], 0], i * 8); }); ek.yedek = G.sabitTampon(d); }
 
   /* ---------- çevrimiçi sorgular ---------- */
-  const simbad = q => ayna(SIM, '/simbad/sim-tap/sync?request=doQuery&lang=adql&format=tsv&query=' + encodeURIComponent(q), 60 * 24 * 30, t => t.includes('\t') && !/<html|<VOTABLE/i.test(t.slice(0, 400)), 20000);
+  /* üç SIMBAD sunucusu da susarsa beş dakika boyunca yeniden bekletme */
+  let simYok = 0; const simAyna = (...a) => Date.now() - simYok < 3e5 ? Promise.reject(new Error('SIMBAD kapalı')) : ayna(SIM, ...a).catch(e => { simYok = Date.now(); throw e; });
+  const simbad = q => simAyna('/simbad/sim-tap/sync?request=doQuery&lang=adql&format=tsv&query=' + encodeURIComponent(q), 60 * 24 * 30, t => t.includes('\t') && !/<html|<VOTABLE/i.test(t.slice(0, 400)), 10000);
   const ALAN = 'main_id,ra,dec,otype,sp_type,plx_value,rvz_redshift,galdim_majaxis,nbref,V';
   function simO(t) { return t.trim().split('\n').slice(1).map(l => { const c = l.split('\t').map(x => x.replace(/^"|"$/g, '').trim()), z = +c[6] || 0, p = +c[5] || 0; return ekle({ id: c[0].replace(/\s+/g, ' '), ad: c[0].replace(/^NAME /, '').replace(/\s+/g, ' '), ra: +c[1], dec: +c[2], ot: c[3], tur: simTur(c[3]), tay: c[4], uz: p > .3 ? 1000 / p * PC : z > .003 ? z * 299792.458 / 70 * 1e6 * PC : 0, uzz: !(p > .3) && z > .003, z, boy: +c[7] || 0, yay: +c[8] || 0, V: +c[9] || 0, q: '', sim: 1 }); }).filter(o => isFinite(o.ra) && isFinite(o.dec)); }
   function simTur(o) { if (/^(HII|RNe|GNe|MoC|Cld|ISM|SFR|cor|HH)$/.test(o)) return 'NB'; if (o === 'PN') return 'PN'; if (o === 'SNR') return 'SK'; if (o === 'DNe') return 'KB'; if (o === 'OpC' || o === 'Cl*') return 'AK'; if (o === 'GlC') return 'KK'; if (/^(ClG|GrG|SCG)$/.test(o)) return 'GK'; if (o === 'QSO' || /^Bl/.test(o)) return 'KZ'; if (o === 'BH') return 'KD'; if (/^(G|GiG|GiC|GiP|BiC|IG|PaG|EmG|SBG|H2G|LSB|rG|AGN|Sy|LIN|bCG)/.test(o)) return 'GX'; if (/\*/.test(o) || /^(Psr|HXB|LXB|XB|Y\*O)/.test(o)) return 'YZ'; return 'DG'; }
   const bolge = (ra, dec, r, n) => simbad(`SELECT TOP ${n || 14} ${ALAN} FROM basic LEFT JOIN allfluxes ON oid=oidref WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',${ra.toFixed(5)},${dec.toFixed(5)},${(r / 60).toFixed(5)}))=1 ORDER BY nbref DESC`).then(simO);
   const gaia = (ra, dec, r) => viz(VIZG, `-source=I/355/gaiadr3&-c=${ra.toFixed(5)}${encodeURIComponent((dec < 0 ? '' : '+') + dec.toFixed(5))}&-c.rm=${Math.min(3, r).toFixed(3)}&-out=Source,RA_ICRS,DE_ICRS,Gmag,BP-RP,Plx,Teff&-out.max=40&Gmag=%3C21`, 60 * 24 * 30).then(t => tsv(t).map(c => { const p = +c[5] || 0; return ekle({ id: 'Gaia DR3 ' + c[0].trim(), ad: 'Gaia ' + c[0].trim().slice(-6), ra: +c[1], dec: +c[2], tur: 'YZ', V: +c[3], bv: c[4].trim() ? +c[4] * .85 : NaN, sic: +c[6] || 0, uz: p > .15 ? 1000 / p * PC : 0, belirsiz: p < 1, boy: 0, q: '', gaia: 1 }); }).sort((a, b) => a.V - b.V));
-  /* isimden bul: SIMBAD metin sayfası her yazılışı tanır */
+  /* isimden bul: SIMBAD her yazılışı tanır; o yanıt vermezse NASA/IPAC NED (ağırlıkla gökadalar) */
+  async function nedBul(ad) {
+    const j = await Net.json('https://ned.ipac.caltech.edu/srs/ObjectLookup?name=' + encodeURIComponent(ad), 60 * 24 * 30), p = j.Preferred, k = p && p.Position; if (!k || !isFinite(k.RA) || !isFinite(k.Dec)) return null;
+    const ot = (p.ObjType && p.ObjType.Value || '').trim(), tur = { G: 'GX', GClstr: 'GK', GGroup: 'GK', GPair: 'GX', GTrpl: 'GX', QSO: 'KZ', '*': 'YZ', '**': 'YZ', SNR: 'SK', PN: 'PN', HII: 'NB', Neb: 'NB', RfN: 'NB', '*Cl': 'AK' }[ot.replace(/^!/, '')] || 'DG', z = p.Redshift && +p.Redshift.Value || 0;
+    return ekle({ id: p.Name, ad: p.Name.replace(/^MESSIER /i, 'M '), ra: +k.RA, dec: +k.Dec, ot: '', tur, tay: '', uz: z > .003 ? z * 299792.458 / 70 * 1e6 * PC : 0, uzz: z > .003, z: Math.max(0, z), boy: 0, V: 0, q: '', sim: 1, ned: 1 });
+  }
   async function adBul(ad) {
-    const t = await ayna(SIM, '/simbad/sim-id?output.format=ASCII&Ident=' + encodeURIComponent(ad), 60 * 24 * 30, t => /Object |not found|Identifier/i.test(t) && !/<html/i.test(t.slice(0, 300)), 20000); const m = t.match(/Object\s+(.+?)\s+---\s+(\S+)\s+---/), k = t.match(/Coordinates\(ICRS[^)]*\):\s*(\d+)\s+(\d+)\s+([\d.]+)?\s*([+-]\d+)\s+(\d+)\s*([\d.]+)?/); if (!m || !k) return null;
+    const ned = nedBul(ad).catch(() => null), sim = simBul(ad), once = await Promise.race([sim.catch(() => undefined), new Promise(r => setTimeout(r, 6000))]);
+    return once || await ned || sim;
+  }
+  async function simBul(ad) {
+    const t = await simAyna('/simbad/sim-id?output.format=ASCII&Ident=' + encodeURIComponent(ad), 60 * 24 * 30, t => /Object |not found|Identifier/i.test(t) && !/<html/i.test(t.slice(0, 300)), 10000); const m = t.match(/Object\s+(.+?)\s+---\s+(\S+)\s+---/), k = t.match(/Coordinates\(ICRS[^)]*\):\s*(\d+)\s+(\d+)\s+([\d.]+)?\s*([+-]\d+)\s+(\d+)\s*([\d.]+)?/); if (!m || !k) return null;
     const p = t.match(/Parallax \(mas\):\s*([\d.]+)/), z = t.match(/z\(\w+\)\s*([\d.]+)/), v = t.match(/Flux V\s*:\s*(-?[\d.]+)/), b = t.match(/Angular size:\s*([\d.]+)/), sp = t.match(/Spectral type:\s*(\S+)/), pl = p ? +p[1] : 0, zz = z ? +z[1] : 0;
     return ekle({ id: m[1].replace(/\s+/g, ' '), ad: m[1].replace(/^NAME /, '').replace(/\s+/g, ' '), ra: (+k[1] + k[2] / 60 + (k[3] || 0) / 3600) * 15, dec: (k[4][0] === '-' ? -1 : 1) * (Math.abs(+k[4]) + k[5] / 60 + (k[6] || 0) / 3600), ot: m[2], tur: simTur(m[2]), tay: sp && sp[1] !== '~' ? sp[1] : '', uz: pl > .3 ? 1000 / pl * PC : zz > .003 ? zz * 299792.458 / 70 * 1e6 * PC : 0, uzz: !(pl > .3) && zz > .003, z: zz, boy: b ? +b[1] : 0, V: v ? +v[1] : 0, q: '', sim: 1 });
   }
