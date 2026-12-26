@@ -190,7 +190,7 @@ const Evren = (() => {
     return ekle({ id: p.Name, ad: p.Name.replace(/^MESSIER /i, 'M '), ra: +k.RA, dec: +k.Dec, ot: '', tur, tay: '', uz: z > .003 ? z * 299792.458 / 70 * 1e6 * PC : 0, uzz: z > .003, z: Math.max(0, z), boy: 0, V: 0, q: '', sim: 1, ned: 1 });
   }
   async function adBul(ad) {
-    const ned = nedBul(ad).catch(() => null), sim = simBul(ad), once = await Promise.race([sim.catch(() => undefined), new Promise(r => setTimeout(r, 6000))]);
+    if (WEB) return simBul(ad); /* NED tarayıcıdan okumaya izin vermiyor */ const ned = nedBul(ad).catch(() => null), sim = simBul(ad), once = await Promise.race([sim.catch(() => undefined), new Promise(r => setTimeout(r, 6000))]);
     return once || await ned || sim;
   }
   async function simBul(ad) {

@@ -193,7 +193,7 @@ function noktaPanel(n) {
   Evren.bolge(n.ra, n.dec, n.r).then(a => yz('n1', a, 'Bu küçük alanda adlandırılmış cisim yok.')).catch(() => yz('n1', [], 'SIMBAD’a şu an ulaşılamıyor.')); Evren.gaia(n.ra, n.dec, Math.min(n.r, 1.5)).then(a => yz('n2', a.slice(0, 20), 'Bu küçük alanda Gaia yıldızı yok.')).catch(() => yz('n2', [], 'Gaia kataloğuna şu an ulaşılamıyor.'));
   ic.onclick = e => { const b = e.target.closest('[data-n]'); if (b) { ic.onclick = null; sec_({ t: 'o', o: L[b.dataset.n][+b.dataset.i] }); } };
 }
-async function simAra(b, ad) { b.textContent = 'Aranıyor…'; try { const o = await Evren.adBul(ad); if (!b.isConnected) return; if (!o) { b.textContent = `“${ad}” bulunamadı. İngilizce veya katalog adını dene, örneğin NGC 7000.`; return; } katKapa(); if (sekme !== 'evren') git('evren'); sec_({ t: 'o', o: Evren.kimlik.get(o.id) || o }); } catch (e) { if (b.isConnected) b.textContent = 'Bu ad NED’de yok, SIMBAD’a da şu an ulaşılamıyor. Sonra yeniden dene.'; } }
+async function simAra(b, ad) { b.textContent = 'Aranıyor…'; try { const o = await Evren.adBul(ad); if (!b.isConnected) return; if (!o) { b.textContent = `“${ad}” bulunamadı. İngilizce veya katalog adını dene, örneğin NGC 7000.`; return; } katKapa(); if (sekme !== 'evren') git('evren'); sec_({ t: 'o', o: Evren.kimlik.get(o.id) || o }); } catch (e) { if (b.isConnected) b.textContent = 'Bu ad uygulamadaki kataloglarda yok. SIMBAD’a da şu an ulaşılamıyor, sonra yeniden dene.'; } }
 
 /* ---------- seçim ---------- */
 function sec_(o) {
