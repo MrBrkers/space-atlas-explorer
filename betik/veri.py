@@ -5,13 +5,13 @@ Tarayıcılar, izin vermeyen sunuculardan veri okuyamaz (CORS). Bu betik GitHub 
 çalışır, verileri herkese bir kez indirir ve statik dosya olarak siteye koyar.
 Bir kaynak yanıt vermezse yayındaki son dosya korunur.
 
-Kullanım: python3 betik/veri.py CIKTI_KLASORU [YAYINDAKI_SITE_ADRESI]
+Kullanım: python3 betik/veri.py CIKTI_KLASORU [ONCEKI_DATA_KLASORU]
 """
 import csv, io, json, os, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 CIKTI = sys.argv[1]
-SITE = sys.argv[2].rstrip('/') if len(sys.argv) > 2 else ''
+ONCEKI = sys.argv[2] if len(sys.argv) > 2 else ''
 PROXY = os.environ.get('VERI_PROXY', '')          # yalnızca yerel test için
 KIMLIK = 'Gokkubbe-web/1.2 (+https://github.com/MrBrkers/gokkubbe)'
 SAAT, GUN = 3600, 86400
@@ -33,12 +33,12 @@ def yaz(ad, metin, t):
 
 
 def yayindaki(ad):
-    """Yayındaki sitenin aynı dosyası (varsa)."""
-    if not SITE or ad not in eski:
+    """Son yayındaki aynı dosya (varsa)."""
+    if not ONCEKI or ad not in eski:
         return None
     try:
-        with urllib.request.urlopen(f'{SITE}/data/{ad}', timeout=60) as y:
-            return y.read().decode('utf-8')
+        with open(os.path.join(ONCEKI, ad), encoding='utf-8') as y:
+            return y.read()
     except Exception:
         return None
 
@@ -196,9 +196,9 @@ def yayin():
 
 if __name__ == '__main__':
     os.makedirs(CIKTI, exist_ok=True)
-    if SITE:
+    if ONCEKI:
         try:
-            with urllib.request.urlopen(f'{SITE}/data/liste.json?{int(simdi)}', timeout=30) as f:
+            with open(os.path.join(ONCEKI, 'liste.json'), encoding='utf-8') as f:
                 eski = json.load(f)
         except Exception as e:
             print('Yayında önceki veri yok:', e)

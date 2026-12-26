@@ -21,7 +21,7 @@ const Net = (() => {
   const kaynakT = {};
   async function webAl(u, sinyal) {
     const y = yerel(u), dogrudan = () => fetch(/wikipedia\.org\/w\/api/.test(u) ? u + '&origin=*' : u, { signal: sinyal }); if (!y) return dogrudan();
-    const t = (await dizin())[y], bayat = t && /^uydu/.test(y) && Date.now() - t > 12 * 36e5;
+    const t = (await dizin())[y]; if (!t && /CATNR=/.test(u)) throw new Error('HTTP veri yok'); const bayat = t && /^uydu/.test(y) && Date.now() - t > 12 * 36e5;
     if (!t || bayat) try { const r = await dogrudan(); if (r.ok) { delete kaynakT[u]; return r; } } catch (e) { if (!t) throw e; }
     kaynakT[u] = t; return fetch('data/' + y + '?t=' + t, { signal: sinyal });
   }

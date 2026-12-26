@@ -77,3 +77,4 @@ body.yp #ust{right:calc(var(--yan) + 20px)}
 .b-ust{padding:24px 28px 40px}.b-alt{padding:60px 28px 28px}
 }
 .kart{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+#durum:not(:empty){width:fit-content;max-width:calc(100vw - 32px);box-sizing:border-box;margin:-4px -9px 0;padding:4px 9px;border-radius:10px;background:rgba(8,8,10,.5)}

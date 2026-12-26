@@ -16,14 +16,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Verileri topla
         run: |
           cp -r web site
           cp indir/Gokkubbe.apk site/
           touch site/.nojekyll
-          SAHIP=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
-          python3 betik/veri.py site/data "https://$SAHIP.github.io/${GITHUB_REPOSITORY#*/}"
+          # Son yayındaki veriler: kaynaklara gereksiz istek gitmesin, yanıt vermeyen kaynağın son hali korunsun
+          mkdir -p /tmp/onceki
+          git fetch -q --depth=1 origin gh-pages && git archive FETCH_HEAD data | tar x -C /tmp/onceki || echo "İlk yayın"
+          python3 betik/veri.py site/data /tmp/onceki/data
       - name: gh-pages dalına gönder
         run: |
           cd site
