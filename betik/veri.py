@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 CIKTI = sys.argv[1]
 ONCEKI = sys.argv[2] if len(sys.argv) > 2 else ''
 PROXY = os.environ.get('VERI_PROXY', '')          # yalnızca yerel test için
-KIMLIK = 'Gokkubbe-web/1.2 (+https://github.com/MrBrkers/gokkubbe)'
+KIMLIK = 'SpaceAtlasExplorer-web/1.3 (+https://github.com/' + os.environ.get('GITHUB_REPOSITORY', 'MrBrkers') + ')'
 SAAT, GUN = 3600, 86400
 simdi = time.time()
 liste, eski, sorun = {}, {}, []

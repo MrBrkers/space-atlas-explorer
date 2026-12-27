@@ -20,7 +20,10 @@ jobs:
       - name: Verileri topla
         run: |
           cp -r web site
-          cp indir/Gokkubbe.apk site/
+          cp indir/Space-Atlas-Explorer.apk site/
+          # Paylaşım etiketlerindeki adres her zaman deponun gerçek adresi olsun
+          SAHIP=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          sed -i "s#https://mrbrkers.github.io/space-atlas-explorer/#https://$SAHIP.github.io/${GITHUB_REPOSITORY#*/}/#g" site/index.html
           touch site/.nojekyll
           # Son yayındaki veriler: kaynaklara gereksiz istek gitmesin, yanıt vermeyen kaynağın son hali korunsun
           mkdir -p /tmp/onceki

@@ -1,8 +1,10 @@
-# Gökkubbe
+# Space Atlas Explorer
 
-**[mrbrkers.github.io/gokkubbe](https://mrbrkers.github.io/gokkubbe/)** · [Android uygulaması (APK)](indir/Gokkubbe.apk)
+**[mrbrkers.github.io/gokkubbe](https://mrbrkers.github.io/gokkubbe/)** · [Android uygulaması (APK)](indir/Space-Atlas-Explorer.apk)
 
-![Gökkubbe](web/paylasim.jpg)
+![Space Atlas Explorer](web/paylasim.jpg)
+
+*A 3D space explorer that runs in the browser: planets where they are right now, live satellite tracking, Earth from orbit, 118,000 stars and 13,000 nebulae, clusters and galaxies. Plain JavaScript and WebGL, no libraries, open data from NASA, ESA, NOAA and others. The interface is in Turkish.*
 
 Gezegenlerin o anki konumunu, Dünya çevresindeki uyduları, uzaydan canlı görüntüleri ve Güneş Sistemi'nin ötesini tek yerde gösteren 3D uygulama. Tarayıcıda çalışır, kurulum istemez.
 

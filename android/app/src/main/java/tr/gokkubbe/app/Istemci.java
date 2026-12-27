@@ -64,7 +64,7 @@ class Istemci extends WebViewClient {
             if ("www.youtube.com".equals(u.getHost())) {
                 b.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
             } else {
-                b.setRequestProperty("User-Agent", "Gokkubbe/1.1 (Android)");
+                b.setRequestProperty("User-Agent", "SpaceAtlasExplorer/1.3 (Android)");
             }
             int kod = b.getResponseCode();
             if (kod != 200) {
