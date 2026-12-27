@@ -1,6 +1,6 @@
 # Space Atlas Explorer
 
-**[mrbrkers.github.io/gokkubbe](https://mrbrkers.github.io/gokkubbe/)** · [Android uygulaması (APK)](indir/Space-Atlas-Explorer.apk)
+**[mrbrkers.github.io/space-atlas-explorer](https://mrbrkers.github.io/space-atlas-explorer/)** · [Android uygulaması (APK)](indir/Space-Atlas-Explorer.apk)
 
 ![Space Atlas Explorer](web/paylasim.jpg)
 
