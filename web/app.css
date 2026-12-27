@@ -9,7 +9,7 @@ b{font-weight:600}
 .e{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;color:#e7e2d9;text-shadow:0 0 5px #000,0 0 2px #000;will-change:transform}
 .e.dunya{color:var(--vur)}.e.sec{font-weight:600;color:#fff}.e.gz{font-size:14px;font-weight:500;color:#fff}.e.alt{opacity:.42;font-weight:400}.e.yld{font-size:11.5px;color:#a9afba}.e.tkm{font-size:11.5px;color:#848a96;letter-spacing:.02em}.e.yon{font-size:12px;color:#a8b3ac}.e.yon.ana{font-size:15px;font-weight:600;color:#d9e4dc}.e.yer{font-size:12px;color:var(--vur)}
 .e.yer::before{content:"";position:absolute;left:-8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--vur)}
-.e.can::after{content:"canlı";margin-left:6px;font-size:10.5px;font-weight:600;color:#1b0705;background:var(--can);border-radius:4px;padding:1px 5px;text-shadow:none}
+.e.can::after{content:"live";margin-left:6px;font-size:10.5px;font-weight:600;color:#1b0705;background:var(--can);border-radius:4px;padding:1px 5px;text-shadow:none}
 #ust{position:fixed;left:12px;right:12px;top:calc(10px + var(--sa));display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}#ust>*{pointer-events:auto}.esne{flex:1;pointer-events:none!important}
 .seg{display:flex;background:#17171be0;border-radius:22px;padding:3px}.seg button{height:38px;padding:0 15px;border-radius:19px;color:var(--dim);font-weight:500;font-size:14px;white-space:nowrap}.seg button[aria-selected=true]{background:var(--ink);color:#111}
 .yuv{width:44px;height:44px;border-radius:50%;background:#17171be0;display:grid;place-items:center;flex:none}
@@ -78,3 +78,7 @@ body.yp #ust{right:calc(var(--yan) + 20px)}
 }
 .kart{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 #durum:not(:empty){width:fit-content;max-width:calc(100vw - 32px);box-sizing:border-box;margin:-4px -9px 0;padding:4px 9px;border-radius:10px;background:rgba(8,8,10,.72)}
+html[lang=tr] .e.can::after{content:"canlı"}
+#alt-ust{right:12px;pointer-events:none}#alt-ust button{pointer-events:auto}#dil{margin-left:auto;font-weight:600}
+@media(min-width:900px){#alt-ust{right:20px}}
+body.yp #alt-ust{right:12px}@media(min-width:900px){body.yp #alt-ust{right:calc(var(--yan) + 20px)}}

@@ -20,7 +20,7 @@ import java.util.HashMap;
  */
 class Istemci extends WebViewClient {
     static final String IZIN = " celestrak.org ssd.jpl.nasa.gov images-api.nasa.gov epic.gsfc.nasa.gov"
-            + " gibs.earthdata.nasa.gov tr.wikipedia.org www.youtube.com"
+            + " gibs.earthdata.nasa.gov tr.wikipedia.org en.wikipedia.org www.youtube.com"
             + " vizier.idia.ac.za vizier.cfa.harvard.edu vizier.cds.unistra.fr"
             + " simbad.idia.ac.za simbad.cfa.harvard.edu simbad.cds.unistra.fr alasky.cds.unistra.fr"
             + " raw.githubusercontent.com exoplanetarchive.ipac.caltech.edu ned.ipac.caltech.edu ";
@@ -64,7 +64,7 @@ class Istemci extends WebViewClient {
             if ("www.youtube.com".equals(u.getHost())) {
                 b.setRequestProperty("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36");
             } else {
-                b.setRequestProperty("User-Agent", "SpaceAtlasExplorer/1.3 (Android)");
+                b.setRequestProperty("User-Agent", "SpaceAtlasExplorer/1.5 (Android)");
             }
             int kod = b.getResponseCode();
             if (kod != 200) {

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Space Atlas Explorer kaynak durumu</title>
+<title>Space Atlas Explorer source status</title>
 <link rel="icon" href="simge.png">
 <style>
 body{margin:0 auto;max-width:640px;padding:32px 20px 60px;background:#08080a;color:#f4efe6;font:15.5px/1.5 system-ui,sans-serif}
@@ -11,34 +11,36 @@ h1{font-size:27px;margin:0 0 6px}p{color:#b5b0a6;margin:0 0 22px}a{color:#b9f1c3
 li{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-top:1px solid #26262b}ul{list-style:none;margin:0;padding:0}
 li span:last-child{text-align:right;color:#b5b0a6}.i{color:#b9f1c3!important}.k{color:#ff8d80!important}
 </style>
-<h1>Kaynak durumu</h1>
-<p>Bu sayfa, Space Atlas Explorer’ın senin tarayıcından ulaştığı kaynakları tek tek dener. <a href="./">Uygulamaya dön</a></p>
+<h1 data-tr="Kaynak durumu">Source status</h1>
+<p><span data-tr="Bu sayfa, Space Atlas Explorer’ın senin tarayıcından ulaştığı kaynakları tek tek dener.">This page tries each source that Space Atlas Explorer reads from your browser.</span> <a href="./" data-tr="Uygulamaya dön">Back to the app</a></p>
 <ul id="l"></ul>
+<script src="js/dil.js"></script>
 <script src="js/net.js"></script>
-<script src="js/data.js"></script>
+<script>document.write('<script src="js/' + (DIL === 'en' ? 'en/' : '') + 'data.js"><\/script>');</script>
 <script>
+const T = (tr, en) => DIL === 'tr' ? tr : en; if (DIL === 'tr') document.title = 'Space Atlas Explorer kaynak durumu';
 const L = document.getElementById('l'), gun = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const yaz = u => fetch(u).then(async r => { const t = await r.text(); if (!r.ok) throw new Error('HTTP ' + r.status); return t; });
-const res = (u, cors) => new Promise((r, j) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => r(i.naturalWidth + '×' + i.naturalHeight); i.onerror = () => j(new Error('görüntü gelmedi')); i.src = u; });
-const satir = t => t.trim().split('\n').length + ' satır';
+const res = (u, cors) => new Promise((r, j) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => r(i.naturalWidth + '×' + i.naturalHeight); i.onerror = () => j(new Error(T('görüntü gelmedi', 'no image'))); i.src = u; });
+const satir = t => t.trim().split('\n').length + T(' satır', ' rows');
 const cekim = k => { const c = CANLI[k], t = Math.floor((Date.now() - c.gecikme * 6e4) / (c.dk * 6e4)) * c.dk * 6e4; return res(c.url(t, c.bolge ? c.bolge['Türkiye'] : null, 340)); };
 const adql = encodeURIComponent("SELECT TOP 3 main_id,ra,dec FROM basic WHERE main_id='M  42'");
-const S = h => ['SIMBAD · ' + h, () => yaz('https://' + h + '/simbad/sim-tap/sync?request=doQuery&lang=adql&format=tsv&query=' + adql).then(t => { if (!t.includes('\t')) throw new Error('beklenmeyen içerik'); return satir(t); })];
-const Z = h => ['Gaia (VizieR) · ' + h, () => yaz('https://' + h + '/viz-bin/asu-tsv?-source=I/355/gaiadr3&-c=83.82-5.39&-c.rm=1&-out=Source,Gmag&-out.max=5').then(t => { if (!/Source/.test(t)) throw new Error('beklenmeyen içerik'); return satir(t); })];
+const S = h => ['SIMBAD · ' + h, () => yaz('https://' + h + '/simbad/sim-tap/sync?request=doQuery&lang=adql&format=tsv&query=' + adql).then(t => { if (!t.includes('\t')) throw new Error(T('beklenmeyen içerik', 'unexpected content')); return satir(t); })];
+const Z = h => ['Gaia (VizieR) · ' + h, () => yaz('https://' + h + '/viz-bin/asu-tsv?-source=I/355/gaiadr3&-c=83.82-5.39&-c.rm=1&-out=Source,Gmag&-out.max=5').then(t => { if (!/Source/.test(t)) throw new Error(T('beklenmeyen içerik', 'unexpected content')); return satir(t); })];
 const D = [
-  ['Site verileri', async () => { const j = await (await fetch('data/liste.json', { cache: 'no-cache' })).json(), t = j['uydu-stations.txt']; return Object.keys(j).length - 1 + ' dosya, uydular ' + new Date(t).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' }); }],
-  ['Gökyüzü fotoğrafları (hips2fits)', () => res('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=200&height=200&projection=TAN&coordsys=icrs&fov=1&ra=83.82&dec=-5.39&format=jpg', true)],
+  [T('Site verileri', 'Site data'), async () => { const j = await (await fetch('data/liste.json', { cache: 'no-cache' })).json(), t = j['uydu-stations.txt']; return Object.keys(j).length - 1 + T(' dosya, uydular ', ' files, satellites ') + new Date(t).toLocaleString(T('tr-TR', 'en-GB'), { dateStyle: 'short', timeStyle: 'short' }); }],
+  [T('Gökyüzü fotoğrafları (hips2fits)', 'Sky photos (hips2fits)'), () => res('https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=CDS%2FP%2FDSS2%2Fcolor&width=200&height=200&projection=TAN&coordsys=icrs&fov=1&ra=83.82&dec=-5.39&format=jpg', true)],
   S('simbad.idia.ac.za'), S('simbad.cfa.harvard.edu'), S('simbad.cds.unistra.fr'),
   Z('vizier.cfa.harvard.edu'), Z('vizier.cds.unistra.fr'), Z('vizier.idia.ac.za'),
-  ['NASA görüntü kütüphanesi', () => yaz('https://images-api.nasa.gov/search?media_type=image&page_size=3&q=saturn').then(t => JSON.parse(t).collection.items.length + ' fotoğraf')],
-  ['Vikipedi', () => yaz('https://tr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=info&titles=Sat%C3%BCrn&origin=*').then(t => JSON.parse(t).query.pages[0].title)],
-  ['NASA GIBS (Dünya haritası)', () => fetch('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=256&HEIGHT=128&FORMAT=image/jpeg&TIME=' + gun(2)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => Math.round(b.size / 1024) + ' KB')],
-  ['NASA EPIC', () => yaz('https://epic.gsfc.nasa.gov/api/natural').then(t => JSON.parse(t).length + ' kare')],
+  [T('NASA görüntü kütüphanesi', 'NASA image library'), () => yaz('https://images-api.nasa.gov/search?media_type=image&page_size=3&q=saturn').then(t => JSON.parse(t).collection.items.length + T(' fotoğraf', ' photos'))],
+  [T('Vikipedi', 'Wikipedia'), () => yaz('https://' + T('tr', 'en') + '.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=info&titles=' + T('Sat%C3%BCrn', 'Saturn') + '&origin=*').then(t => JSON.parse(t).query.pages[0].title)],
+  [T('NASA GIBS (Dünya haritası)', 'NASA GIBS (Earth map)'), () => fetch('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&CRS=EPSG:4326&BBOX=-90,-180,90,180&WIDTH=256&HEIGHT=128&FORMAT=image/jpeg&TIME=' + gun(2)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(b => Math.round(b.size / 1024) + ' KB')],
+  ['NASA EPIC', () => yaz('https://epic.gsfc.nasa.gov/api/natural').then(t => JSON.parse(t).length + T(' kare', ' frames'))],
   ['Meteosat-12', () => cekim('meteosat')], ['GOES-19', () => cekim('goes19')], ['GOES-18', () => cekim('goes18')], ['Himawari-9', () => cekim('himawari')],
   ...['iss-hd', 'sen', 'iss'].map(k => ['YouTube · ' + CANLI[k].ad, async () => { const j = await (await fetch('data/liste.json')).json(); return res('https://i.ytimg.com/vi/' + ((j.yayin || {})[k] || CANLI[k].yt) + '/hqdefault.jpg'); }])
 ];
 for (const [ad, f] of D) {
-  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = ad; b.textContent = 'deneniyor'; li.append(a, b); L.append(li); const t = performance.now();
-  Promise.race([f(), new Promise((r, j) => setTimeout(() => j(new Error('30 saniyede yanıt gelmedi')), 30000))]).then(x => { b.className = 'i'; b.textContent = 'Çalışıyor · ' + x + ' · ' + ((performance.now() - t) / 1000).toFixed(1) + ' sn'; }, e => { b.className = 'k'; b.textContent = 'Ulaşılamadı · ' + e.message; });
+  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = ad; b.textContent = T('deneniyor', 'trying'); li.append(a, b); L.append(li); const t = performance.now();
+  Promise.race([f(), new Promise((r, j) => setTimeout(() => j(new Error(T('30 saniyede yanıt gelmedi', 'no answer in 30 seconds'))), 30000))]).then(x => { b.className = 'i'; b.textContent = T('Çalışıyor · ', 'Working · ') + x + ' · ' + ((performance.now() - t) / 1000).toFixed(1) + T(' sn', ' s'); }, e => { b.className = 'k'; b.textContent = T('Ulaşılamadı · ', 'Not reachable · ') + e.message; });
 }
 </script>

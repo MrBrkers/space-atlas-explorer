@@ -7,8 +7,8 @@ android {
         applicationId 'tr.gokkubbe.app'
         minSdk 24
         targetSdk 34
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
     }
     // İmza anahtarı depoda yok. Kendi anahtarın varsa android/imza.p12 olarak koy ve IMZA_PAROLA ortam değişkenini ayarla.
     def anahtar = rootProject.file('imza.p12')

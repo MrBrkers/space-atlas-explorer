@@ -10,7 +10,9 @@ const sa = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minut
 const enBoy = (la, lo) => `${fmt(Math.abs(la), 1)}° ${la < 0 ? 'G' : 'K'}, ${fmt(Math.abs(lo), 1)}° ${lo < 0 ? 'B' : 'D'}`;
 
 /* ---------- gözlem yeri ---------- */
-{ const y = Pref.get('yer', null); S.obs = y && isFinite(y.lat) ? y : { ad: 'İstanbul', lat: 41.01, lon: 28.98 }; }
+{ const y = Pref.get('yer', null); const L = Object.entries(SEHIR); let e = null;
+  if (y && isFinite(y.lat)) { e = L.find(x => x[0] === y.ad) || L.find(x => x[1][0] === y.lat && x[1][1] === y.lon); S.obs = { ad: e ? e[0] : 'Konumum', lat: y.lat, lon: y.lon }; }   // şehir adı öteki dilde kayıtlı olabilir
+  else { let z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' '); } catch (_) { } e = L.find(x => x[0] === z) || L[0]; S.obs = { ad: e[0], lat: e[1][0], lon: e[1][1] }; } }
 
 /* ---------- uydu verisi ---------- */
 const CT = 'https://celestrak.org/NORAD/elements/gp.php?', katlar = Object.fromEntries(CATS.map(c => [c.id, c]));
@@ -334,5 +336,7 @@ const HASH = { gezegenler: ['gez', 'sistem'], gokyuzum: ['gez', 'gok'], uydular:
 addEventListener('hashchange', () => { const h = HASH[location.hash.slice(1)]; if (h) git(h[0], h[1]); });
 $('kizil').hidden = !Pref.get('gece', false); $('serit').addEventListener('wheel', e => { $('serit').scrollLeft += e.deltaY; }, { passive: true });
 { const s = HASH[location.hash.slice(1)] || HASH.evren; /* uygulama her zaman gökyüzü atlasıyla açılır */ if (s[0] === 'canli') s.length = 1; git(SEG[s[0]] || s[0] === 'canli' ? s[0] : 'gez', SEG[s[0]] && s[1]); }
+/* dil: ana dil İngilizce, düğme öteki dile geçirir */
+$('dil').onclick = () => { const h = Object.keys(HASH).find(k => HASH[k][0] === sekme && (sekme === 'canli' || HASH[k][1] === S.mod)); Pref.set('dil', DIL === 'tr' ? 'en' : 'tr'); if (h) history.replaceState(null, '', '#' + h); location.reload(); };
 Sahne.basla(); window.GK = { Evren, cisimPanel, simAra, S, U, git, sec_, izleAc, binisAc, bulU, Saat, ytBul, CANLI, gecisler, veri };
 })();

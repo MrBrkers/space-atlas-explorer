@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Space Atlas Explorer: gezegenler, canlı uydular ve evren</title>
-<meta name="description" content="Gezegenlerin o anki konumu, canlı uydu ve teleskop takibi, ISS kameraları, 118 bin yıldız, nebulalar ve gökadalar. Tarayıcıda, 3D ve ücretsiz.">
+<title>Space Atlas Explorer: stars, planets and live satellites in 3D</title>
+<meta name="description" content="118,000 stars, nebulae and galaxies, planets where they are right now, live satellite tracking and ISS cameras. Free, in 3D, in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Space Atlas Explorer">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Space Atlas Explorer: gezegenler, canlı uydular ve evren">
-<meta property="og:description" content="Tarayıcıda 3D: gezegenler, canlı uydu takibi, uzaydan canlı kameralar, 118 bin yıldız ve nebulalar.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Space Atlas Explorer: stars, planets and live satellites in 3D">
+<meta property="og:description" content="In your browser, in 3D: 118,000 stars, nebulae and galaxies, planets, live satellite tracking and cameras in space.">
 <meta property="og:url" content="https://mrbrkers.github.io/space-atlas-explorer/">
 <meta property="og:image" content="https://mrbrkers.github.io/space-atlas-explorer/paylasim.jpg">
 <meta property="og:image:width" content="1200">
@@ -24,26 +24,27 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<canvas id="gl" aria-label="Üç boyutlu görünüm"></canvas>
+<canvas id="gl" aria-label="3D view" data-trl="Üç boyutlu görünüm"></canvas>
 <div id="etiket" aria-hidden="true"></div>
 
 <header id="ust">
   <div class="seg" id="seg" role="tablist"></div>
   <span class="esne"></span>
-  <button class="yuv" id="b-ara" aria-label="Ara"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
-  <button class="yuv" id="b-ayar" aria-label="Katmanlar ve ayarlar"><svg viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.7L12 13 3.5 8.2z"/><path d="M4 12.4l8 4.5 8-4.5M4 16.3l8 4.4 8-4.4"/></svg></button>
+  <button class="yuv" id="b-ara" aria-label="Search" data-trl="Ara"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+  <button class="yuv" id="b-ayar" aria-label="Layers and settings" data-trl="Katmanlar ve ayarlar"><svg viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.7L12 13 3.5 8.2z"/><path d="M4 12.4l8 4.5 8-4.5M4 16.3l8 4.4 8-4.4"/></svg></button>
 </header>
 <div id="alt-ust">
   <button id="saat"><i></i><b></b><span></span></button>
   <button id="dalga" hidden></button>
-  <button id="simdi" hidden>Şimdiye dön</button>
-  <button id="sensor" hidden>Telefonu göğe tut</button>
+  <button id="simdi" hidden data-tr="Şimdiye dön">Back to now</button>
+  <button id="sensor" hidden data-tr="Telefonu göğe tut">Point phone at the sky</button>
+  <button id="dil" aria-label="Türkçe" data-tr="EN" data-trl="English">TR</button>
 </div>
 <p id="durum" role="status"></p>
 
 <div id="binis" hidden>
-  <div class="b-ust"><div><b id="bn-ad"></b><span id="bn-alt"></span></div><button class="yuv" id="bn-kapa" aria-label="Uydudan ayrıl"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="b-alt"><p id="bn-yer"></p><div class="dug"><button id="bn-ufuk">Ufka bak</button><button id="bn-asagi">Aşağı bak</button><button id="bn-canli" class="can" hidden>Canlı kamera</button></div><small>Uydunun gerçek konumundan canlandırma. Zemin NASA uydu görüntüsüdür, canlı video değildir.</small></div>
+  <div class="b-ust"><div><b id="bn-ad"></b><span id="bn-alt"></span></div><button class="yuv" id="bn-kapa" aria-label="Leave the satellite" data-trl="Uydudan ayrıl"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="b-alt"><p id="bn-yer"></p><div class="dug"><button id="bn-ufuk" data-tr="Ufka bak">Look at the horizon</button><button id="bn-asagi" data-tr="Aşağı bak">Look down</button><button id="bn-canli" class="can" hidden data-tr="Canlı kamera">Live camera</button></div><small data-tr="Uydunun gerçek konumundan canlandırma. Zemin NASA uydu görüntüsüdür, canlı video değildir.">Rendered from the satellite’s real position. The ground is NASA satellite imagery, not live video.</small></div>
 </div>
 
 <main id="canli" hidden></main>
@@ -52,22 +53,17 @@
 <section id="yaprak" aria-live="off"><div id="tut"><i></i></div><div id="ic"></div></section>
 
 <nav id="nav">
-  <button data-s="evren"><svg viewBox="0 0 24 24"><path d="M12 12c0-2.600 3.600-3 4.400-.6 1 3.200-2.300 5.800-5.600 5.100C6.500 15.600 5.400 10.700 8 7.700c3-3.500 8.600-3 11.300.300"/><path d="M12 12c0 2.600-3.600 3-4.400.6"/><path d="M4.700 16c2.600 3.300 8 3.900 11.300.9"/></svg><span>Evren</span></button>
-  <button data-s="gez"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M4.2 16.4c-1.6-.3-2.4-1-2.1-2.1.6-2 5.500-5.200 10.800-7.100S22.200 5 22 7.600c-.1 1.100-1.100 2.500-2.700 3.900"/></svg><span>Gezegenler</span></button>
-  <button data-s="uydu"><svg viewBox="0 0 24 24"><path d="M9.500 9.500l5 5M3.500 8.500l5-5 3.500 3.500-5 5zM12 17l5-5 3.500 3.500-5 5z"/><path d="M14 4.500a5.500 5.500 0 0 1 5.500 5.500"/></svg><span>Uydular</span></button>
-  <button data-s="canli"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.500" rx="2.500"/><path d="M10.300 9.700v5.100l4.300-2.550z"/></svg><span>Canlı</span></button>
+  <button data-s="evren"><svg viewBox="0 0 24 24"><path d="M12 12c0-2.600 3.600-3 4.400-.6 1 3.200-2.300 5.800-5.600 5.100C6.500 15.600 5.400 10.700 8 7.700c3-3.500 8.600-3 11.300.300"/><path d="M12 12c0 2.600-3.600 3-4.400.6"/><path d="M4.700 16c2.600 3.300 8 3.900 11.300.9"/></svg><span data-tr="Evren">Universe</span></button>
+  <button data-s="gez"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M4.2 16.4c-1.6-.3-2.4-1-2.1-2.1.6-2 5.500-5.200 10.800-7.100S22.200 5 22 7.600c-.1 1.100-1.100 2.500-2.700 3.900"/></svg><span data-tr="Gezegenler">Planets</span></button>
+  <button data-s="uydu"><svg viewBox="0 0 24 24"><path d="M9.500 9.500l5 5M3.500 8.500l5-5 3.500 3.500-5 5zM12 17l5-5 3.500 3.500-5 5z"/><path d="M14 4.500a5.500 5.500 0 0 1 5.500 5.500"/></svg><span data-tr="Uydular">Satellites</span></button>
+  <button data-s="canli"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.500" rx="2.500"/><path d="M10.300 9.700v5.100l4.300-2.550z"/></svg><span data-tr="Canlı">Live</span></button>
 </nav>
 
 <div id="kat" hidden></div>
 <div id="kizil" hidden></div>
-<script src="js/sgp4.js"></script>
-<script src="js/astro.js"></script>
-<script src="js/data.js"></script>
-<script src="js/net.js"></script>
-<script src="js/gl.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/katalog.js"></script>
-<script src="js/evren.js"></script>
-<script src="js/ui.js"></script>
+<script src="js/dil.js"></script>
+<script>
+['sgp4', 'astro', 'data', 'net', 'gl', 'scene', 'katalog', 'evren', 'ui'].forEach(f => document.write('<script src="js/' + (DIL === 'en' && /^(data|scene|katalog|evren|ui)$/.test(f) ? 'en/' : '') + f + '.js"><\/script>'));
+</script>
 </body>
 </html>
