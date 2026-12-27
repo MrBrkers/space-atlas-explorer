@@ -158,8 +158,8 @@ let aramaO = []; const ATLAS_S = ['M 42', 'M 31', 'M 45', 'M 1', 'M 16', 'NGC 33
 const OLCEK = [['Komşu yıldızlar', '20 ışık yılı', .95], ['Yakın çevre', '300 ışık yılı', 1.95], ['Orion Kolu', '3 bin ışık yılı', 3], ['Samanyolu', '100 bin ışık yılı', 4.6], ['Yerel Grup', '3 milyon ışık yılı', 6.15], ['Virgo kümesi', '60 milyon ışık yılı', 7.45], ['Gökada ağı', '700 milyon ışık yılı', 8.55]];
 function evDurum() {
   if (!Evren) return ''; const K = Evren.K, h = Object.entries(K.hata).filter(x => x[1]).length, p = []; if (K.is) return `Katalog indiriliyor: ${K.is}…`; if (S.mod === 'atlas' && Evren.mesgul()) return 'Gökyüzü fotoğrafı alınıyor…';
-  if (S.mod === 'atlas' && Evren.ay.foto && Evren.yama().length && C.atlas.fov < 30 * D) return 'Fotoğraf: ' + DALGA[Evren.ay.dalga].kim + '. Bir noktaya dokun, ne olduğunu göster.';
-  if (K.yN) p.push(fmt(K.yN) + ' yıldız'); if (K.dso.length > 200) p.push(fmt(K.dso.length) + ' nebula, küme ve gökada'); if (K.gezN) p.push(fmt(K.gezN) + ' ötegezegen'); if (S.mod === 'evren' && K.gokN) p.push(fmt(K.gokN) + ' uzak gökada');
+  if (S.mod === 'atlas' && Evren.ay.foto && Evren.yama().length && C.atlas.fov < 30 * D) return 'Fotoğraf: ' + DALGA[Evren.ay.dalga].kim;
+  if (K.yN) p.push(fmt(K.yN) + ' yıldız'); if (S.mod === 'evren' && K.gokN) p.push(fmt(K.gokN) + ' uzak gökada'); else if (K.dso.length > 200) p.push(fmt(K.dso.length) + ' derin uzay cismi');
   return (p.length ? p.join(', ') + '. ' : '') + (h ? 'Bazı kataloglara ulaşılamadı, sonra yeniden denenecek.' : S.mod === 'evren' && C.evren.ld > 3.3 && C.evren.ld < 6 ? 'Samanyolu diski temsilî, işaretli cisimler gerçek konumunda.' : '');
 }
 if (Evren) { Sahne.ek.durum = () => { if (sekme === 'evren') durum(); }; const dg = $('dalga'), yz = () => { dg.textContent = DALGA[Evren.ay.dalga].ad; }; yz(); dg.onclick = () => { katAc(`<div class="k-ust"><div><b>Gökyüzüne hangi ışıkta bakılsın?</b></div>${X}</div><ul class="lis">${DALGA.map((d, i) => `<li><button data-i="${i}">${esc(d.ad)}<small>${i === Evren.ay.dalga ? 'seçili' : esc(d.kim)}</small></button></li>`).join('')}</ul>`); kat.querySelector('.lis').onclick = e => { const b = e.target.closest('button'); if (!b) return; Evren.ay.dalga = +b.dataset.i; Evren.ay.foto = true; Pref.set('ev.foto', true); Pref.set('ev.dalga', +b.dataset.i); yz(); katKapa(); const e2 = DALGA[Evren.ay.dalga].enaz * 1.2; if (C.atlas.fov > 28 * D || C.atlas.fov < e2 * D) C.atlas.g.fov = Math.max(e2, Math.min(20, C.atlas.fov / D)) * D; }; }; }
@@ -214,7 +214,7 @@ function binisYaz() { const u = S.binis; if (!u) return; const t = telem(u, Saat
 $('bn-kapa').onclick = binisKapa; $('bn-ufuk').onclick = () => { const u = S.binis; C.binis.g = { yaw: 0, pit: -Math.acos(Math.min(1, 1 / Math.hypot(u.x, u.y, u.z))) - .16 }; }; $('bn-asagi').onclick = () => { C.binis.g = { yaw: 0, pit: -1.5 }; }; $('bn-canli').onclick = () => izleAc(S.binis.bilgi.canli[0]);
 
 /* ---------- sekmeler ---------- */
-let sekme = 'gez', altMod = { gez: 'sistem', uydu: 'kure', evren: 'atlas' };
+let dokuIst = false, sekme = '', altMod = { gez: 'sistem', uydu: 'kure', evren: 'atlas' };
 /* kaynak kod bağlantısı sitenin kendi adresinden çıkar: kullanıcı.github.io/depo */
 const DEPO = 'https://github.com/' + (/\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/' + location.pathname.split('/')[1] : 'MrBrkers');
 const SEG = { gez: [['sistem', 'Güneş sistemi'], ['gok', 'Gökyüzüm']], uydu: [['kure', 'Küre'], ['harita', 'Harita']], evren: [['atlas', 'Gökyüzü atlası'], ['evren', '3D evren']] };
@@ -222,7 +222,7 @@ function git(s, m, sessiz) {
   const dg = sekme !== s; sekme = s; if (m) altMod[s] = m; document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.s === s)); $('canli').hidden = s !== 'canli'; S.dur = s === 'canli'; $('serit').hidden = s === 'canli'; $('ust').style.display = $('alt-ust').style.display = s === 'canli' ? 'none' : '';
   if (s === 'canli') { sensorAyar(false); if (!sessiz) sec_(null); canliSayfa(); durum(); return; }
   const y = altMod[s]; if (dg || S.mod !== y) { if (S.mod === 'gok' && y !== 'gok') sensorAyar(false); if (!sessiz && !(S.sec && s === 'uydu' && !dg)) sec_(null); S.mod = y; if (HIZ[y].indexOf(Saat.hiz) < 0) Saat.canli(); }
-  $('seg').innerHTML = SEG[s].map(([k, a]) => `<button role="tab" data-m="${k}" aria-selected="${k === y}">${a}</button>`).join(''); $('sensor').hidden = y !== 'gok' || !(matchMedia('(pointer:coarse)').matches && ('ondeviceorientationabsolute' in window || 'ondeviceorientation' in window)); $('saat').style.display = s === 'evren' ? 'none' : ''; $('dalga').hidden = y !== 'atlas'; if (Evren && (s === 'evren' || y === 'gok')) Evren.yukle(); if (s === 'uydu') uyduBasla(); if (s === 'gez' && y === 'gok') gokAc(); serit(); durum(); saatYaz(); Pref.set('sekme', [s, y]);
+  $('seg').innerHTML = SEG[s].map(([k, a]) => `<button role="tab" data-m="${k}" aria-selected="${k === y}">${a}</button>`).join(''); $('sensor').hidden = y !== 'gok' || !(matchMedia('(pointer:coarse)').matches && ('ondeviceorientationabsolute' in window || 'ondeviceorientation' in window)); $('saat').style.display = s === 'evren' ? 'none' : ''; $('dalga').hidden = y !== 'atlas'; if (Evren && (s === 'evren' || y === 'gok')) Evren.yukle(); if (s === 'uydu') uyduBasla(); if (s === 'gez' && !dokuIst) { dokuIst = true; setTimeout(() => { Sahne.dokular(); }, 1500); } if (s === 'gez' && y === 'gok') gokAc(); serit(); durum(); saatYaz();
 }
 $('seg').onclick = e => { const b = e.target.closest('button'); if (b) { git(sekme, b.dataset.m); if (S.sec && sekme === 'uydu') Sahne.odak(S.sec); } }; $('nav').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.s === sekme) sec_(null); else git(b.dataset.s); } };
 let gokIlk = true; function gokAc() { if (!gokIlk) return; gokIlk = false; const g = gorunenler(); if (g.length && g[0].g.alt > 0) { C.gok.az = g[0].g.az; C.gok.alt = Math.min(1, Math.max(.25, g[0].g.alt * D)); } }
@@ -324,7 +324,7 @@ ${Evren ? `<h3 style="margin:22px 0 4px;font-size:15px;color:var(--dim);font-wei
 };
 
 /* Android geri tuşu: işlendiyse true */
-window.geri = () => { if (!kat.hidden) { katKapa(); return true; } if (S.binis) { binisKapa(); return true; } if (ypDurum === 2) { ypAyar(1); return true; } if (S.sec || ypDurum) { sec_(null); return true; } if (sekme !== 'gez') { git('gez'); return true; } return false; };
+window.geri = () => { if (!kat.hidden) { katKapa(); return true; } if (S.binis) { binisKapa(); return true; } if (ypDurum === 2) { ypAyar(1); return true; } if (S.sec || ypDurum) { sec_(null); return true; } if (sekme !== 'evren') { git('evren'); return true; } return false; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Saat.buAn) Sahne.izTazele(); });
 addEventListener('resize', () => { if (ypDurum || !yp.style.transform) ypAyar(ypDurum); });
 GENIS.addEventListener('change', () => ypAyar(ypDurum ? 1 : 0));
@@ -333,6 +333,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') window.geri(); else i
 const HASH = { gezegenler: ['gez', 'sistem'], gokyuzum: ['gez', 'gok'], uydular: ['uydu', 'kure'], harita: ['uydu', 'harita'], evren: ['evren', 'atlas'], 'evren-3d': ['evren', 'evren'], canli: ['canli'] };
 addEventListener('hashchange', () => { const h = HASH[location.hash.slice(1)]; if (h) git(h[0], h[1]); });
 $('kizil').hidden = !Pref.get('gece', false); $('serit').addEventListener('wheel', e => { $('serit').scrollLeft += e.deltaY; }, { passive: true });
-{ const s = HASH[location.hash.slice(1)] || Pref.get('sekme', ['gez', 'sistem']); if (s[0] === 'canli') s.length = 1; git(SEG[s[0]] || s[0] === 'canli' ? s[0] : 'gez', SEG[s[0]] && s[1]); } if (sekme === 'gez') setTimeout(() => { Sahne.dokular(); }, 1500);
+{ const s = HASH[location.hash.slice(1)] || HASH.evren; /* uygulama her zaman gökyüzü atlasıyla açılır */ if (s[0] === 'canli') s.length = 1; git(SEG[s[0]] || s[0] === 'canli' ? s[0] : 'gez', SEG[s[0]] && s[1]); }
 Sahne.basla(); window.GK = { Evren, cisimPanel, simAra, S, U, git, sec_, izleAc, binisAc, bulU, Saat, ytBul, CANLI, gecisler, veri };
 })();
